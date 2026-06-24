@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多生姜摇摆生成器</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="gif.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">本地网页版</p>
+        <h1>多生姜摇摆生成器</h1>
+        <p class="subtitle">上传图片后，可以叠加多个生姜动效图层，并分别移动、缩放、调透明度和相位。</p>
+      </div>
+      <div class="tips-card" id="protocolNotice">
+        <strong>打开方式</strong>
+        <p>建议通过 `start_local_server.bat` 启动后，在浏览器访问本地地址。直接双击 `index.html` 可能无法导出 GIF。</p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="preview-panel card">
+        <div class="toolbar">
+          <label class="file-button">
+            <input id="fileInput" type="file" accept="image/*">
+            <span>选择图片</span>
+          </label>
+          <button id="addLayerBtn" class="btn">添加生姜图层</button>
+          <button id="resetSceneBtn" class="btn">重置场景</button>
+          <button id="exportBtn" class="btn btn-primary">生成 GIF</button>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas" width="720" height="720"></canvas>
+        </div>
+
+        <div class="target-row">
+          <span>拖拽目标</span>
+          <div class="target-buttons">
+            <button class="btn btn-small is-active" data-target="image" id="editImageBtn">图片</button>
+            <button class="btn btn-small" data-target="text" id="editTextBtn">文字</button>
+            <button class="btn btn-small" data-target="layer" id="editLayerBtn">生姜图层</button>
+          </div>
+        </div>
+
+        <div class="result-card" id="resultCard" hidden>
+          <div class="result-head">
+            <h2>导出结果</h2>
+            <a id="downloadBtn" class="btn btn-small" download="ginger-multi.gif">下载 GIF</a>
+          </div>
+          <img id="resultImage" alt="导出的 GIF 预览">
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="card">
+          <h2>图片设置</h2>
+          <div class="field">
+            <label for="imageScaleRange">缩放</label>
+            <input id="imageScaleRange" type="range" min="20" max="220" value="100">
+          </div>
+          <p class="helper">选择“图片”后可以在画布里拖动位置。</p>
+        </section>
+
+        <section class="card">
+          <h2>文字设置</h2>
+          <div class="field">
+            <label class="checkbox">
+              <input id="textEnabled" type="checkbox" checked>
+              <span>显示动画文字</span>
+            </label>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="textPrimaryInput">前段文字</label>
+              <input id="textPrimaryInput" type="text" value="HELLO!">
+            </div>
+            <div class="field">
+              <label for="textSecondaryInput">尾段文字</label>
+              <input id="textSecondaryInput" type="text" value="HI!">
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="textScaleRange">文字缩放</label>
+              <input id="textScaleRange" type="range" min="40" max="180" value="100">
+            </div>
+            <div class="field">
+              <label for="textColorInput">文字颜色</label>
+              <input id="textColorInput" type="color" value="#000000">
+            </div>
+          </div>
+          <p class="helper">选择“文字”后可以在画布里拖动文字位置。</p>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>生姜图层</h2>
+            <span id="layerCountLabel">1 个图层</span>
+          </div>
+          <div id="layerList" class="layer-list"></div>
+        </section>
+
+        <section class="card">
+          <h2>当前图层设置</h2>
+          <div id="layerEditor">
+            <div class="field">
+              <label for="layerNameInput">图层名称</label>
+              <input id="layerNameInput" type="text" value="">
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="layerScaleRange">缩放</label>
+                <input id="layerScaleRange" type="range" min="20" max="220" value="100">
+              </div>
+              <div class="field">
+                <label for="layerOpacityRange">透明度</label>
+                <input id="layerOpacityRange" type="range" min="10" max="100" value="100">
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="layerPhaseRange">相位</label>
+                <input id="layerPhaseRange" type="range" min="0" max="4" value="0">
+              </div>
+              <div class="field">
+                <label for="layerBlendMode">混合模式</label>
+                <select id="layerBlendMode">
+                  <option value="source-over">正常</option>
+                  <option value="multiply">正片叠底</option>
+                  <option value="screen">滤色</option>
+                  <option value="overlay">叠加</option>
+                </select>
+              </div>
+            </div>
+            <div class="inline-actions">
+              <button id="centerLayerBtn" class="btn btn-small">图层居中</button>
+              <button id="duplicateLayerBtn" class="btn btn-small">复制图层</button>
+              <button id="deleteLayerBtn" class="btn btn-small btn-danger">删除图层</button>
+            </div>
+            <p class="helper">选择“生姜图层”后，可以在画布里拖动当前选中的图层。</p>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# 常见杂项
+.DS_Store
+Thumbs.db
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
